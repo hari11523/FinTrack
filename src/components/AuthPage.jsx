@@ -81,6 +81,8 @@ export default function AuthPage({ initialMode = 'login' }) {
   const {
     isSupabaseConfigured,
     isPasswordRecovery,
+    recoveryStatus,
+    recoveryError,
     signIn,
     signUp,
     sendPasswordReset,
@@ -103,7 +105,7 @@ export default function AuthPage({ initialMode = 'login' }) {
       setErrors({});
       setFormBanner(null);
     }
-  }, [isPasswordRecovery]);
+  }, [isPasswordRecovery, recoveryStatus]);
 
   function switchMode(nextMode) {
     setMode(nextMode);
@@ -264,10 +266,9 @@ export default function AuthPage({ initialMode = 'login' }) {
 
     try {
       await updatePassword(password);
-      setFormBanner({
-        type: 'success',
-        text: 'Password updated successfully! You are now signed in.',
-      });
+      setPassword('');
+      setConfirmPassword('');
+      setFormBanner(null);
     } catch (error) {
       setFormBanner({ type: 'error', text: mapAuthError(error) });
     } finally {
@@ -578,7 +579,71 @@ export default function AuthPage({ initialMode = 'login' }) {
           </form>
         )}
 
-        {mode === 'reset' && (
+        {mode === 'reset' && recoveryStatus === 'verifying' && (
+          <div className="auth-verifying-state" role="status" aria-live="polite">
+            <Loader2 size={24} className="spin" />
+            <p>Verifying your password reset link...</p>
+          </div>
+        )}
+
+        {mode === 'reset' && recoveryStatus === 'error' && (
+          <div className="auth-form">
+            <div className="auth-banner error" role="alert">
+              <AlertCircle size={16} />
+              <span>
+                {recoveryError ||
+                  'This password reset link is invalid, expired, or has already been used.'}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className="primary-btn auth-submit-btn"
+              onClick={() => {
+                clearPasswordRecovery();
+                switchMode('forgot');
+              }}
+            >
+              Request New Reset Link
+            </button>
+
+            <button
+              type="button"
+              className="secondary-btn auth-submit-btn"
+              onClick={() => {
+                clearPasswordRecovery();
+                switchMode('login');
+              }}
+            >
+              <ArrowLeft size={15} />
+              Back to Sign In
+            </button>
+          </div>
+        )}
+
+        {mode === 'reset' && recoveryStatus === 'success' && (
+          <div className="auth-form">
+            <div className="auth-banner success" role="status">
+              <CheckCircle2 size={16} />
+              <span>
+                Password updated successfully! You can now sign in with your new password.
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className="primary-btn auth-submit-btn"
+              onClick={() => {
+                clearPasswordRecovery();
+                switchMode('login');
+              }}
+            >
+              Back to Sign In
+            </button>
+          </div>
+        )}
+
+        {mode === 'reset' && recoveryStatus === 'ready' && (
           <form onSubmit={handleResetPassword} className="auth-form" noValidate>
             <PasswordInput
               id="reset-password"
@@ -633,7 +698,7 @@ export default function AuthPage({ initialMode = 'login' }) {
               disabled={submitting}
             >
               <ArrowLeft size={15} />
-              Cancel
+              Back to Sign In
             </button>
           </form>
         )}

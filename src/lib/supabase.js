@@ -21,8 +21,17 @@ if (!isSupabaseConfigured) {
 
 // Initialize the client only when both variables are present so missing
 // credentials never crash the existing frontend.
+// Use implicit flow so Supabase's default Reset Password email template
+// works across different devices and browsers without a PKCE verifier.
 export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabasePublishableKey)
+  ? createClient(supabaseUrl, supabasePublishableKey, {
+      auth: {
+        flowType: 'implicit',
+        detectSessionInUrl: true,
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+    })
   : null;
 
 // Helper for future database/auth modules that require an active client.
