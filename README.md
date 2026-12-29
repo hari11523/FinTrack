@@ -119,6 +119,12 @@ FinTrack/
 
 ---
 
+## Software Architecture
+
+See [docs/architecture.md](docs/architecture.md) for the complete Mermaid system architecture diagram, layer-by-layer breakdown, Supabase Row Level Security (RLS) design, and end-to-end data flow.
+
+---
+
 ## License
 
 Created for the **SWE BuildX 2026** hackathon.
